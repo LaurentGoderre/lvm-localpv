@@ -67,9 +67,17 @@ spec:
           resources:
             {{- toYaml .Values.lvmNode.resources | nindent 12 }}
         - name: {{ .Values.lvmPlugin.name }}
+{{- if .Values.lvmPlugin.securityContext }}
+          securityContext:
+{{ toYaml .Values.lvmPlugin.securityContext | indent 12 }}
+{{- else }}
           securityContext:
             privileged: true
             allowPrivilegeEscalation: true
+            capabilities:
+              add:
+                - IPC_LOCK
+{{- end }}
           image: {{ include "lvmlocalpv.common.image" (dict "imageRoot" .Values.lvmPlugin.image "global" .Values.global) | quote }}
           imagePullPolicy: {{ default .Values.lvmPlugin.image.pullPolicy .Values.global.imagePullPolicy}}
           args:
